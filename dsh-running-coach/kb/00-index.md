@@ -7,7 +7,7 @@
 
 | # | 主题 | 文件 | 内容要点 | 证据性质 | 时效波动 |
 |---|---|---|---|---|---|
-| 1 | 周期训练理论与方法 | `01-periodization.md` | 一般适应综合征、超量恢复、宏/中/微周期、准备期—比赛期—过渡期、板块周期化、减量与巅峰期、负荷参数（强度/量/频率/密度） | 教材框架 | 低 |
+| 1 | 周期训练理论与方法 | `01-periodization.md` | 一般适应综合征、超量恢复、宏/中/微周期、准备期—比赛期—过渡期、四阶段、中段减载、赛前减量与巅峰期、负荷参数（强度/量/频率/密度） | 教材框架 | 低 |
 | 2 | 中长跑训练生理学 | `02-physiology.md` | VO2max、乳酸阈/MLSS、跑步经济性、vVO2max、临界速度、氧动力学、供能系统、肌纤维、训练适应的分子机制 | 教材框架 + 强证据 | 低 |
 | 3 | Jack Daniels / VDOT | `03-daniels.md` | VDOT 体系、E/M/T/I/R 五强度、配速与生理目的、质量课设计、赛季四阶段、训练量分配与恢复规则 | 教材框架 | 中 |
 | 4 | Renato Canova | `04-canova.md` | 基础期—专项期—比赛期的三段逻辑、比赛配速百分比处方表、专项耐力与速度储备、马拉松备赛周结构 | 教练经验 | 中 |
@@ -33,7 +33,7 @@
 | 这个说法/流行观点科学吗 | `07-current-evidence.md` | 相关主题文件 |
 | 赛前减量、巅峰期 | `01-periodization.md` | `07-current-evidence.md` |
 | 恢复、睡眠、压力、补给 | `09-recovery-load.md` | `10-training-decisions.md` |
-| 小腿、步态、漂移、跑后酸痛 | `10-training-decisions.md` | `09-recovery-load.md` |
+| 身体反应、步态、漂移、跑后酸痛 | `10-training-decisions.md` | `09-recovery-load.md` |
 | 过度训练、伤病 | `07-current-evidence.md` | `02-physiology.md`；并读用户真实数据 |
 | 备赛 5K–10K / 半马，想吃透阈值课与周结构 | `08-almgren-run-faster.md` | `05-ingebrigtsen-norwegian.md`、`04-canova.md` |
 | 这堂课该跑多狠 / 怎么判断"划算" | `08-almgren-run-faster.md` | `07-current-evidence.md` |

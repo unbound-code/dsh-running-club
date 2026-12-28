@@ -1,3 +1,4 @@
+import {route,allowed} from './phase.js';
 import { athleteTools } from "./athlete.js";
 // @module dsh-running-coach
 // 跑步训练科学知识库工具（DeepSeek Harness 插件）
@@ -30,6 +31,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(HERE, "..");
 
 const EVIDENCE_LEVELS = [
+  "专家共识",
   "教材框架",
   "教练经验",
   "强证据",
@@ -287,10 +289,11 @@ function fileWeight(file) {
   return 1;
 }
 
-function searchCorpus(corpus, query, limit, includeUpdates, fileFilter) {
+function searchCorpus(corpus, query, limit, includeUpdates, fileFilter, gate) {
     if(String(query).length>500) throw new Error("检索词请限制在500字内");
   const terms = tokenize(query);
-  const aliases=[["熬夜","睡眠不足","缺觉"],["长距离","单次长跑","跑距"],["考试周","学业压力","备考"],["碳水补给","能量胶","补给"],["复跑","恢复跑步"],["hrv","心率变异性"],["心率储备","储备心率","hrr"],["双阈值","挪威法","double threshold"],["减量","taper"],["vo₂max","vo2max","最大摄氧量"],["跑步方程式","daniels","丹尼尔斯"],["zone 2","二区","zone2"],["静息心率","安静心率"]];
+  if(gate.focus) terms.push(gate.focus);
+  const aliases=[["熬夜","睡眠不足","缺觉"],["长距离","单次长跑","跑距"],["考试周","学业压力","备考"],["碳水补给","能量胶","补给"],["复跑","恢复跑步"],["hrv","心率变异性"],["心率储备","储备心率","hrr"],["双阈值","挪威法","double threshold"],["赛前减量","taper"],["中段减载","deload","减载周"],["vo₂max","vo2max","最大摄氧量"],["跑步方程式","daniels","丹尼尔斯"],["zone 2","二区","zone2"],["静息心率","安静心率"]];
   for(const group of aliases) if(group.some(w=>String(query).toLowerCase().includes(w))) for(const word of group) if(!terms.includes(word))terms.push(word);
   if (terms.length === 0) throw new Error("query 至少要包含一个可检索的词");
   const total = corpus.chunks.length || 1;
@@ -298,6 +301,7 @@ function searchCorpus(corpus, query, limit, includeUpdates, fileFilter) {
   for (const chunk of corpus.chunks) {
     if (!includeUpdates && chunk.file.startsWith("updates/")) continue;
     if (fileFilter && chunk.file !== fileFilter) continue;
+    if (!allowed(chunk, gate)) continue;
     let score = 0;
     for (const term of terms) {
       const inText = countOccurrences(chunk.lower, term);
@@ -495,13 +499,14 @@ function doSearch(kbRoot, args) {
   const fileFilter = typeof args.file === "string" && args.file.trim() !== ""
     ? args.file.trim().replace(/\\/g, "/")
     : "";
-  const { terms, hits } = searchCorpus(corpus, args.query, limit, includeUpdates, fileFilter);
+  const gate=route(args);
+  const { terms, hits } = searchCorpus(corpus, args.query, limit, includeUpdates, fileFilter, gate);
 
   const results = hits.map((hit) => ({
     file: hit.chunk.file,
     heading: hit.chunk.heading === "" ? hit.chunk.title : hit.chunk.heading,
     score: Math.round(hit.score * 100) / 100,
-    evidence: hit.chunk.evidence.join("、"),
+    evidence: gate.safe?"教材框架/实践惯例":gate.race?"中等证据":hit.chunk.evidence.join("、"),
     snippet: truncate(hit.chunk.text.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1"), MAX_SNIPPET),
     sources: hit.chunk.sources.slice(0, 4).join(" | ") || "本段未附链接，请回读本章来源或 99-sources.md 核对",
   }));
@@ -512,10 +517,10 @@ function doSearch(kbRoot, args) {
     searchedFiles: corpus.files.filter(f=>(includeUpdates||!f.startsWith("updates/"))&&(!fileFilter||fileFilter===f)).length,
     resultCount: results.length,
     results,
-    note:
+    note: gate.note || (
       results.length === 0
         ? "知识库中没有命中内容：请按 SKILL.md 第 4 节联网检索 ≥3 个独立来源，核实后用 running_kb_add 落库，再回答用户。"
-        : "片段仅为检索线索；给出结论前请用 running_kb_read 读取对应文件原文，确保不曲解上下文。",
+        : "片段仅为检索线索；给出结论前请用 running_kb_read 读取对应文件原文，确保不曲解上下文。"),
   };
 }
 
@@ -1000,7 +1005,9 @@ const indexTool = {
 const searchParameters = {
   type: "object",
   properties: {
-    query: str("检索关键词或问题片段，例如“乳酸阈 双阈值”“长距离跑 配速”“taper 减量”。支持中文与英文。"),
+    phase: str("个人课表先传 base 基础、specific 专项、conversion 转换、race 比赛或 unknown 未知"),
+    daysToRace: num("距目标赛的天数，未知省略，禁止猜测"),
+    query: str("检索关键词或问题片段，例如“乳酸阈 双阈值”“长距离跑 配速”“赛前7天 taper”。支持中文与英文。"),
     limit: num("返回片段数，1–25，默认 5。"),
     includeUpdates: bool("是否包含 updates/ 下的联网更新条目，默认 true。"),
     file: str("可选：只在指定文件内检索，例如 \"04-canova.md\"。"),
@@ -1012,7 +1019,7 @@ const searchParameters = {
 const searchTool = {
   name: "running_kb_search",
   description:
-    "在本地跑步训练科学知识库中做确定性关键词检索（中文二元切分 + IDF 加权），返回命中片段、所在小节、相关度、证据等级与来源链接。用于回答跑步训练问题前的取证。命中为空时会返回联网更新指引。",
+    "在本地跑步训练科学知识库中做确定性关键词检索（中文二元切分 + IDF 加权），返回命中片段、所在小节、相关度、证据等级与来源链接。用于回答跑步训练问题前的取证。调整课表先传阶段和已知赛期，遵守 note 的适用性限制。",
   parameters: searchParameters,
   output: { schema: searchOutput, render: renderSearch },
   execute(args, ctx) {

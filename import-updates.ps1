@@ -1,15 +1,15 @@
-﻿param([string]$OldKb=(Join-Path $HOME 'Documents\deepseek-harness\default-workspace\running-coach\kb'))
+﻿param([string]$NodePath,[Parameter(Mandatory=$true)][string]$OldKb,[switch]$Preview,[switch]$MergeTopics)
 $ErrorActionPreference='Stop'
-$dest=Join-Path $PSScriptRoot 'dsh-running-coach\kb\updates'
-$source=Join-Path $OldKb 'updates'
-if(!(Test-Path -LiteralPath $source)){throw 'Old kb/updates not found. Use -OldKb with the path to the old kb folder.'}
-$pending=@()
-foreach($file in Get-ChildItem -LiteralPath $source -Filter '*.md' -File){
-  if($file.Name -eq 'README.md' -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){continue}
-  $target=Join-Path $dest $file.Name
-  if(Test-Path -LiteralPath $target){
-    if((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $target).Hash){throw "Conflict: $target"}
-  }else{$pending+=$file}
+if(!$NodePath){
+    $runtime=Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if(!$runtime){throw '未找到 Node.js。请将 Node.js 24 加入 PATH，或用 -NodePath 指定受信任的 node.exe 完整路径。Harness 运行时可在用户目录 .dsh\dsh-runtimes 下查找。'}
+    $NodePath=$runtime.Source
 }
-foreach($file in $pending){[IO.File]::Copy($file.FullName,(Join-Path $dest $file.Name),$false)}
-Write-Host "Imported $($pending.Count) updates. Old KB and topics.json remain unchanged."
+$NodePath=(Resolve-Path -LiteralPath $NodePath).Path
+$major=& $NodePath -p 'parseInt(process.versions.node)'
+if($LASTEXITCODE -ne 0 -or [int]$major -lt 24){throw '需要 Node.js 24 或更高版本。'}
+$opts=@((Resolve-Path -LiteralPath $OldKb).Path)
+if($Preview){$opts+='--preview'}
+if($MergeTopics){$opts+='--merge'}
+& $NodePath (Join-Path $PSScriptRoot 'tools\migrate.cjs') @opts
+if($LASTEXITCODE -ne 0){throw 'KB migration failed. Keep the old registration.'}

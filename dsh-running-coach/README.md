@@ -1,6 +1,10 @@
-# 科学训练教练 · dsh-running-coach · v2.0.1
+# 科学训练教练 · dsh-running-coach · v2.1.0
 
-5 个知识库工具、6 个本地档案工具和 running-science 技能。安装本目录后可由模型调用。授权范围受宿主管理，敏感信息须慎重输入。
+4 个带教工具（running_mode、running_schedule、running_preflight、running_match）、5 个知识库工具、6 个本地档案工具和 running-science 技能。安装本目录后可由模型调用。授权范围受宿主管理，敏感信息须慎重输入。
+
+## 跑前建议
+
+在跑前对话中调用 `running_preflight`。可按编号读取本地计划，不主动访问网络或改写课表。由模型按授权整理手报、截图和历史数据。见[输入、判断原则与示例](../docs/跑前建议.md)。
 
 ## 使用档案
 
@@ -11,7 +15,7 @@
 | athlete_history | 与 get 相同过滤条件，可回查被替换或撤回的旧记录 |
 | athlete_export | confirmed=true 后生成本地完整备份，返回随机文件名 |
 | athlete_weekly | asOf 当地截止日，plannedKm 可选，比较次日跑距。7/28天、8个滚动周、成绩与目标、预测误差 |
-| athlete_handover | asOf 必填。输出近期摘要、偏好、计划、伤病和纠正记录，仅用于私人交接 |
+| athlete_handover | asOf 必填。输出近期摘要、偏好、计划和纠正记录。伤病存档默认省略，明确同意才附上，仅用于私人交接 |
 
 新工具统一返回 report 内的 JSON 文本。普通版档案位于用户主目录 .dsh-running/community/athlete.json，DSH_ATHLETE_DIR 可覆盖。档案是本机明文，备份同样需要保护。程序不会在后台同步或自动读取登录账号；每次复盘从已保存记录重算。想记录设备数据时明确要求模型读取、列出拟写入内容，再确认保存。只上传必要字段给模型。
 

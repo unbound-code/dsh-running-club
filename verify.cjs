@@ -11,7 +11,7 @@ const ctx={tools,skills:{registerProvider:create=>provider=create()}};
 for(const dir of ['dsh-running-calculator','dsh-running-coach'])require('./'+dir+'/lib/index.js').apply(ctx,{kbRoot:tmp,athleteDir:path.join(tmp,'local')});
 let candidate=provider.list().candidates.find(x=>x.name==='running-science');
 assert(candidate.invocation.modelInvocable && provider.get(candidate).content.includes("running_kb_search"));
-assert.equal(tools.getAll().length,19);
+assert.equal(tools.getAll().length,23);
 function run(id,args={}){
  const tool=tools.get("running_"+id);
  assert.deepEqual(validate(tool.parameters,args),[]);
@@ -36,7 +36,7 @@ assert.equal(s.splits.at(-1).elapsed,'1:30:00');
 assert.equal(s.splits.length,5);
 run('kb_index');run('kb_stale',{maxAgeDays:1});
 let count=0;
-for(const query of ['双阈值','HRV','周期化','乳酸阈','Daniels','VO2max','减量']){
+for(const query of ['双阈值','HRV','周期化','乳酸阈','Daniels','VO2max','赛前7天减量']){
  let hits=run('kb_search',{query,limit:12}).results;
  assert(hits.length);
  console.log(query,hits[0].file);
@@ -50,7 +50,7 @@ assert.throws(()=>run('kb_add',item));
 let hit=run('kb_search',{query:'smoketest',file:saved.file}).results[0];
 assert(hit.sources.includes('example.org')&&hit.evidence.includes('中等证据'));
 assert(run('kb_read',{file:saved.file,section:hit.heading}).content.includes(item.summary));
-for(const [i,q] of ['极化','乳酸阈','碳板鞋','力量训练','REDs','月经周期','高原','热适应','HRV','Zone 2','双阈值','减量','熬夜','考试周','深睡','咖啡因','跑量增长','胫骨','能量胶','低钠血症'].entries()){
+for(const [i,q] of ['极化','乳酸阈','碳板鞋','力量训练','REDs','月经周期','高原','热适应','HRV','Zone 2','双阈值','赛前7天减量','熬夜','考试周','深睡','咖啡因','跑量增长','伤后复跑','能量胶','低钠血症'].entries()){
  let hits=run('kb_search',{query:q}).results;
  let f=i<12?'07-':'09-', match=hits.find(h=>h.file.startsWith(f)&&h.heading.startsWith((i%12+1)+'.'));
  console.log(q,hits[0].file.slice(0,2),hits[0].heading.slice(0,5),hits.indexOf(match));
@@ -58,6 +58,7 @@ for(const [i,q] of ['极化','乳酸阈','碳板鞋','力量训练','REDs','月�
  assert(run('kb_read',{file:match.file,section:match.heading}).content.includes(match.heading))
 }
 require('./tests/extra.cjs')(tools,run,tmp,ctx,validate);
+require('./tests/preflight.cjs')(run);
 console.log("20 evidence topics passed");
-console.log('PASS: 19 tools, running-science, '+count+' section reads');
+console.log('PASS: 23 tools, running-science, '+count+' section reads');
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}

@@ -1,7 +1,7 @@
 {
   "name": "dsh-running-coach",
-  "version": "2.0.1",
-  "description": "个人档案、训练科学知识库、跨会话交接与周复盘",
+  "version": "2.1.0",
+  "description": "独立训练与教练协助、课表管理、跑前建议、跑后匹配和训练档案",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -33,6 +33,6 @@
   },
   "meta": {
     "title": "科学训练教练",
-    "description": "个人档案、训练科学知识库、跨会话交接与周复盘"
+    "description": "独立训练与教练协助、课表管理、跑前建议、跑后匹配和训练档案"
   }
 }

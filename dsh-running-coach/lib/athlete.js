@@ -1,3 +1,4 @@
+import {dualTools} from './coaching.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -87,7 +88,7 @@ export function athleteTools(config={}){
  const file=path.join(dir,'athlete.json');
  function read(){
    if(!fs.existsSync(file))return {format:2,changes:[]};
-   const log=JSON.parse(fs.readFileSync(file,'utf8'));
+   const log=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
    check(log.format===2&&Array.isArray(log.changes),'档案格式异常，禁止覆盖');
    return log;
  }
@@ -96,10 +97,11 @@ export function athleteTools(config={}){
    try{fs.writeFileSync(tmp,JSON.stringify(content,null,2),{mode:0o600,flag:'wx'});fs.renameSync(tmp,target)}
    finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
  }
- function update({entries,expectedRevision,confirmed}){
+ function update({entries,expectedRevision,confirmed},internal=false){
    check(confirmed===true,'仅在用户同意保存后写入');
    check(Array.isArray(entries)&&entries.length>0&&entries.length<=150,'每批 1–150 条');
    entries.forEach(validate);
+   if(internal!==true)check(!entries.some(e=>e.key.startsWith('dsh.dual.')),'双模式记录请经专用工具修改');
    check(new Set(entries.map(id)).size===entries.length,'同批编号重复');
    fs.mkdirSync(dir,{recursive:true,mode:0o700});
    const lock=file+'.lock',fd=fs.openSync(lock,'wx',0o600);
@@ -120,6 +122,7 @@ export function athleteTools(config={}){
  }
  const asOf=S('当地截止日期 YYYY-MM-DD，含当天');
  return [
+  ...dualTools({read,current,update,validate}),
   tool('athlete_get','经用户授权按需读本机档案，先按 kind 或 key 缩小范围；返回当前版本。',O(filter),a=>view(a,false)),
   tool('athlete_history','查看本机记录的历史版本及撤回。',O(filter),a=>view(a,true)),
   tool('athlete_update','经授权新增或修订本机档案，同 kind+key 整条替换，先读版本。仅确认全量后写 coverage。',O({entries:A(entry),expectedRevision:N('首次为0'),confirmed:B('用户已授权')},['entries','expectedRevision','confirmed']),update),
@@ -128,9 +131,9 @@ export function athleteTools(config={}){
     const name='backup-'+randomUUID()+'.json';write(path.join(dir,name),log);return {name,revision:log.changes.length};
   }),
   tool('athlete_weekly','已保存数据的滚动周复盘、7/28天基线、连续8周、30天最长、成绩时间线、目标差及预测误差。',O({asOf,plannedKm:N('可选，次日计划跑距公里')},['asOf']),a=>summary(current(read()),a.asOf,a.plannedKm)),
-  tool('athlete_handover','用户请求交接时输出档案摘要与近况。含私人健康信息。',O({asOf},['asOf']),a=>{
+  tool('athlete_handover','用户请求交接时输出档案摘要与近况。伤病存档默认不附，仍含私人健康信息。',O({asOf,includeInjury:B('本人明确要求随交接提供伤病存档才为 true')},['asOf']),a=>{
     const log=read(),rows=current(log);
-    return {revision:log.changes.length,summary:summary(rows,a.asOf),context:Object.fromEntries(['profile','injury','preference','correction','plan','session'].map(k=>[k,rows.filter(r=>r.kind===k&&(k==='plan'||r.date<=a.asOf)).slice(-10)])),limits:'手报感受优先，成绩按官方口径。计划不计完成，估计不当实测。'};
+    return {revision:log.changes.length,summary:summary(rows,a.asOf),context:Object.fromEntries(['profile',...(a.includeInjury===true?['injury']:[]),'preference','correction','plan','session'].map(k=>[k,rows.filter(r=>r.kind===k&&(k==='plan'||r.date<=a.asOf)).slice(-10)])),limits:'手报感受优先，成绩按官方口径。计划不计完成，估计不当实测。'};
   })
  ];
 }

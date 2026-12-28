@@ -15,3 +15,5 @@ function validate(s,v){
 }
 const code=source.slice(0,source.indexOf('const base='))+source.slice(source.indexOf('const tmp='));
 new Function('tools','validate','require','__dirname',code)(tools,validate,require('node:module').createRequire(path.join(root,'verify.cjs')),root);
+
+require('./coach.cjs');
