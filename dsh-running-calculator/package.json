@@ -1,0 +1,30 @@
+{
+  "name": "dsh-running-calculator",
+  "version": "2.0.1",
+  "description": "训练计算、逐段对账、心率漂移、比赛卡点与减量",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "meta": {
+    "title": "跑力实验室 · RunLab",
+    "description": "训练计算、逐段对账、心率漂移、比赛卡点与减量"
+  }
+}

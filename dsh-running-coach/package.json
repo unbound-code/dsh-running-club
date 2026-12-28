@@ -1,0 +1,38 @@
+{
+  "name": "dsh-running-coach",
+  "version": "2.0.1",
+  "description": "个人档案、训练科学知识库、跨会话交接与周复盘",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md",
+    "skills",
+    "kb/*.md",
+    "kb/topics.json",
+    "kb/updates/README.md",
+    "locale",
+    "icon.svg"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "meta": {
+    "title": "科学训练教练",
+    "description": "个人档案、训练科学知识库、跨会话交接与周复盘"
+  }
+}

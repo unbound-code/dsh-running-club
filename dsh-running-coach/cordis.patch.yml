@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-running-coach
+      name: 'dsh-running-coach'
+      config: {}
